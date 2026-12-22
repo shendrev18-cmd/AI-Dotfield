@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotfield</title>
+<meta name="claude:search" content="Dotfield is a directory for discovering AI resources: models, courses, papers, tools and datasets. Pick a category or search, then open a resource. Dark, monochrome design with animated dot-matrix glyphs drawn in Three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#all">Dotfield</a>
+  <label class="search">
+    <span class="sr">Search resources</span>
+    <input id="q" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+  </label>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hero">
+      <div class="intro">
+        <h1>Find your next step in AI</h1>
+        <p>A short list of places to learn, read and build. Pick a category and the matrix rearranges around it.</p>
+      </div>
+      <figure class="matrix-wrap">
+        <div class="matrix" id="matrix"></div>
+        <figcaption id="caption" aria-live="polite"></figcaption>
+      </figure>
+    </div>
+    <div class="rail" id="rail" role="group" aria-label="Categories"></div>
+  </section>
+
+  <section class="results" aria-label="Resources">
+    <ul id="list"></ul>
+    <div class="empty" id="empty" hidden>
+      <p id="emptyText"></p>
+      <button type="button" id="reset">Show all resources</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
