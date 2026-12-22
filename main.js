@@ -59,11 +59,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.blur(); render(); }
 });
 
-// keep the search text when the page is republished
-const hot = window.claude?.hot;
-hot?.snapshot(() => ({ q: q.value }));
-const start = (saved) => { if (saved?.q) q.value = saved.q; render(); };
-hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+render();
 
 // The list works on its own; the 3D layer is an enhancement that may fail to load.
 import('./field.js')
