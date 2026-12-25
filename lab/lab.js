@@ -1,4 +1,6 @@
-import { IDEAS } from './ideas.js';
+import { IDEAS as BASE_IDEAS } from './ideas.js';
+import { MORE } from './more-ideas.js';
+const IDEAS = [...BASE_IDEAS, ...MORE];
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, el = document) => el.querySelector(s);

@@ -203,3 +203,35 @@
 .fresh.open li { opacity: 1; translate: 0; transition-delay: calc(var(--i) * 70ms); } .fresh li i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .toast i { display: none; } }
+
+/* ================= MORE IDEAS ================= */
+.cloud { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.cloud .words { display: flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center; }
+.s-dm .cloud .words button:not([role]):not(.x):not(.save) { border: 0; background: none; color: #888; font-size: calc(14px * var(--s, 1)); padding: 4px 6px; transition: color .2s, scale .3s cubic-bezier(.3,1.6,.5,1); }
+.s-dm .cloud .words button[aria-pressed="true"] { color: #fff; scale: 1.12; }
+.cloud output { font-size: 13px; color: #aaa; min-height: 20px; }
+.flip { position: relative; width: 100%; max-width: 280px; height: 150px; perspective: 800px; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.flip .face { position: absolute; inset: 0; display: grid; align-content: center; gap: 8px; padding: 18px; border: 1px solid #3a3a3a; border-radius: 16px; background: #161616; backface-visibility: hidden; transition: transform .55s cubic-bezier(.2,.8,.2,1); text-align: left; }
+.flip .face strong { font-weight: 500; font-size: 18px; }
+.flip .face em, .flip .back span { font-style: normal; color: #999; font-size: 14px; }
+.flip .back { transform: rotateY(180deg); }
+.flip.turned .front { transform: rotateY(-180deg); }
+.flip.turned .back { transform: rotateY(0); }
+.flip:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 16px; }
+.ring { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; width: 100%; }
+.ring svg { width: 120px; height: 120px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: #2c2c2c; stroke-width: 9; }
+.ring circle.bar { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1); }
+.ring output { position: absolute; width: 120px; text-align: center; margin-top: 48px; font-size: 15px; pointer-events: none; }
+.ring > div, .ring { position: relative; }
+.ring ul { list-style: none; margin: 0; padding: 0; }
+.ring li { padding: 6px 0; font-size: 14px; }
+.ring label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.ring input:checked + span { text-decoration: line-through; color: #777; }
+.rate { display: grid; justify-items: center; gap: 14px; }
+.stars { display: flex; gap: 6px; }
+.s-dm .stars button:not([role=radio]):not(.x) {}
+.stars button { border: 0; background: none; color: #3a3a3a; font-size: 34px; line-height: 1; padding: 2px; cursor: pointer; transition: color .2s, scale .35s cubic-bezier(.3,2,.5,1); }
+.stars button.on { color: #fff; }
+.stars button[aria-checked="true"] { scale: 1.2; }
+.rate output { font-size: 13px; color: #aaa; }
