@@ -14,11 +14,12 @@
 <body>
 <header class="bar">
   <a class="brand" href="#all">Dotfield</a>
-  <label class="search">
-    <span class="sr">Search resources</span>
-    <input id="q" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false">
+  <div class="search">
+    <label class="sr" for="q">Search resources</label>
+    <input id="q" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false" enterkeyhint="search">
     <kbd aria-hidden="true">/</kbd>
-  </label>
+    <button type="button" id="clear" aria-label="Clear search" tabindex="-1">×</button>
+  </div>
 </header>
 
 <main>

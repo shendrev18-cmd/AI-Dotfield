@@ -7,26 +7,76 @@ const fromHash = () => categories.find((c) => c.id === location.hash.slice(1)) ?
 let current = fromHash();
 let field = null;
 
-for (const c of categories) {
+// ---- haptics: only after a deliberate touch, never while typing or scrolling ----
+let touching = false;
+addEventListener('pointerdown', (e) => { touching = e.pointerType !== 'mouse'; }, true);
+addEventListener('keydown', () => { touching = false; }, true);
+const haptic = () => { if (touching) navigator.vibrate?.(8); };    // no-op where unsupported (e.g. iPhone)
+
+// ---- category filters ----
+const pill = document.createElement('span');
+pill.className = 'pill';
+pill.setAttribute('aria-hidden', 'true');
+rail.append(pill);
+
+const buttons = new Map(categories.map((c) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'cat';
   b.dataset.id = c.id;
-  b.innerHTML = `<span class="glyph" data-glyph="${c.id}"></span><span>${c.label}</span>`;
-  b.addEventListener('click', () => select(c));
+  b.innerHTML = `<span class="glyph" data-glyph="${c.id}"></span><span class="label">${c.label} <span class="n"></span></span>`;
+  b.addEventListener('click', () => { if (c !== current) haptic(); select(c); });
   b.addEventListener('pointerenter', () => field?.hover(c.id));
-  b.addEventListener('pointerleave', () => field?.hover(null));
+  b.addEventListener('pointerleave', () => { field?.hover(null); field?.press(c.id, false); });
+  b.addEventListener('pointerdown', () => field?.press(c.id, true));
+  b.addEventListener('pointerup', () => field?.press(c.id, false));
+  b.addEventListener('pointercancel', () => field?.press(c.id, false));
   b.addEventListener('focus', () => field?.hover(c.id));
   b.addEventListener('blur', () => field?.hover(null));
   rail.append(b);
+  return [c, b];
+}));
+
+rail.addEventListener('keydown', (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const from = categories.findIndex((c) => buttons.get(c) === document.activeElement);
+  const next = categories[(from + step + categories.length) % categories.length];
+  buttons.get(next).focus();
+  select(next);
+});
+
+// one highlight that slides to whichever filter is active
+function movePill() {
+  const b = buttons.get(current);
+  pill.style.width = `${b.offsetWidth}px`;
+  pill.style.height = `${b.offsetHeight}px`;
+  pill.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+}
+new ResizeObserver(movePill).observe(rail);
+
+const words = () => q.value.toLowerCase().split(/\s+/).filter(Boolean);
+const hits = (r, list) => {
+  const text = `${r.name} ${r.about} ${r.meta} ${r.cat}`.toLowerCase();
+  return list.every((w) => text.includes(w));
+};
+function matches() {
+  const w = words();
+  return resources.filter((r) => (current.id === 'all' || r.cat === current.id) && hits(r, w));
 }
 
-function matches() {
-  const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-  return resources.filter((r) => {
-    const text = `${r.name} ${r.about} ${r.meta} ${r.cat}`.toLowerCase();
-    return (current.id === 'all' || r.cat === current.id) && words.every((w) => text.includes(w));
-  });
+// wrap the typed words in <mark>, using text nodes so input is never read as HTML
+function highlight(el, text, list) {
+  const lower = text.toLowerCase(), on = new Array(text.length).fill(false);
+  for (const w of list) for (let i = lower.indexOf(w); i >= 0; i = lower.indexOf(w, i + 1)) on.fill(true, i, i + w.length);
+  const out = [];
+  for (let i = 0, j = 0; i < text.length; i = j) {
+    for (j = i + 1; j < text.length && on[j] === on[i]; j++);
+    const piece = text.slice(i, j);
+    out.push(on[i] ? Object.assign(document.createElement('mark'), { textContent: piece }) : piece);
+  }
+  el.replaceChildren(...out);
 }
 
 // ---- list rendering with a FLIP animation ----
@@ -43,76 +93,134 @@ const GLIDE = { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwa
 
 // Rows are reused, so taking one out must also undo its "leaving" look
 function retire(li) {
+  li.getAnimations().forEach((x) => x.cancel());   // a finished fade-out would keep it invisible
   li.remove();
   li.classList.remove('leaving');
   li.style.top = '';
 }
 
-function renderList(found) {
+function renderList(found, quick) {
   const wanted = new Set(found.map((r) => rows.get(r)));
+  const shown = [...list.children].filter((li) => !li.classList.contains('leaving'));
+
+  // Same rows as before (common while typing): leave any running animation alone
+  if (shown.length === wanted.size && [...wanted].every((li, i) => li === shown[i])) return;
+
   const animate = !still.matches;
 
-  // First: where every visible row is right now (this includes any animation in progress)
+  // First: where every row is right now, and how visible it is, mid-animation or not
   const first = new Map();
-  for (const li of list.children) if (!li.classList.contains('leaving')) first.set(li, li.getBoundingClientRect().top);
+  for (const li of list.children) {
+    first.set(li, {
+      top: li.getBoundingClientRect().top,
+      opacity: Number(getComputedStyle(li).opacity),
+      leaving: li.classList.contains('leaving'),
+    });
+  }
   const origin = list.getBoundingClientRect().top + list.clientTop;
 
   for (const li of [...list.children]) {
     li.getAnimations().forEach((a) => a.cancel());
-    if (li.classList.contains('leaving')) retire(li);       // a fade-out still running: drop it
+    if (li.classList.contains('leaving')) retire(li);
   }
 
   // Rows that no longer match fade out in place, without taking up space
-  for (const li of first.keys()) {
+  for (const [li, was] of first) {
     if (wanted.has(li)) continue;
-    if (!animate) { retire(li); continue; }
+    if (!animate || was.opacity < 0.05) { retire(li); continue; }
     li.classList.add('leaving');
-    li.style.top = `${first.get(li) - origin}px`;
-    li.animate({ opacity: [1, 0] }, { duration: 160, easing: 'ease-out', fill: 'forwards' }).onfinish = () => retire(li);
+    li.style.top = `${was.top - origin}px`;
+    list.append(li);
+    li.animate({ opacity: [was.opacity, 0] }, { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = () => retire(li);
   }
 
   list.append(...wanted);
 
   // Last + Invert + Play
+  const duration = quick ? 240 : 380;
   let entering = 0;
   for (const li of wanted) {
     if (!animate) continue;
-    if (first.has(li)) {
-      const dy = first.get(li) - li.getBoundingClientRect().top;
-      if (Math.abs(dy) > 1) li.animate({ transform: [`translateY(${dy}px)`, 'none'] }, GLIDE);
+    const was = first.get(li);
+    if (was) {
+      const dy = was.leaving ? 0 : was.top - li.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1 || was.opacity < 1) {
+        li.animate({ transform: [`translateY(${dy}px)`, 'none'], opacity: [was.opacity, 1] }, { ...GLIDE, duration });
+      }
     } else {
       li.animate(
         { opacity: [0, 1], transform: ['translateY(8px)', 'none'] },
-        { ...GLIDE, duration: 420, delay: Math.min(entering++, 10) * 24 },
+        { ...GLIDE, duration, delay: quick ? 0 : Math.min(entering++, 10) * 24 },
       );
     }
   }
 }
 
-function render() {
-  const found = matches();
-  renderList(found);
+function render({ quick = false } = {}) {
+  const found = matches(), w = words();
+  renderList(found, quick);
+  for (const r of found) {
+    const li = rows.get(r);
+    highlight(li.querySelector('.name'), r.name, w);
+    highlight(li.querySelector('.about'), r.about, w);
+  }
   empty.hidden = found.length > 0;
   $('emptyText').textContent = `Nothing here matches “${q.value.trim()}”. Try a shorter word, or look in every category.`;
   $('caption').textContent = `${current.label}, ${found.length} ${found.length === 1 ? 'resource' : 'resources'}`;
-  for (const b of rail.children) b.setAttribute('aria-pressed', String(b.dataset.id === current.id));
+
+  // each filter shows how many results it holds for the current search
+  for (const [c, b] of buttons) {
+    const n = resources.filter((r) => (c.id === 'all' || r.cat === c.id) && hits(r, w)).length;
+    const el = b.querySelector('.n');
+    if (el.textContent !== String(n)) {
+      if (el.textContent && !still.matches) el.animate({ opacity: [0, 1], transform: ['translateY(5px)', 'none'] }, { duration: 220, easing: 'ease-out' });
+      el.textContent = n;
+    }
+    b.classList.toggle('none', n === 0);
+    b.setAttribute('aria-pressed', String(c === current));
+  }
+  q.parentElement.classList.toggle('has', q.value !== '');
+  $('clear').tabIndex = q.value ? 0 : -1;
+  movePill();
 }
 
 function select(c) {
-  if (c === current) return;
+  if (c === current) { field?.select(c.id); return; }   // tapping again still answers
   current = c;
   history.replaceState(null, '', `#${c.id}`);
   render();
   field?.select(c.id);
 }
 
-q.addEventListener('input', () => { render(); field?.pulse(); });
-$('reset').addEventListener('click', () => { q.value = ''; select(categories[0]); render(); });
-addEventListener('hashchange', () => select(fromHash()));
+// However fast the typing, redraw at most once per frame
+let queued = 0;
+function queueRender() {
+  if (queued) return;
+  queued = requestAnimationFrame(() => { queued = 0; render({ quick: true }); });
+}
+function clearSearch() {
+  q.value = '';
+  render();
+}
+
+q.addEventListener('input', () => { queueRender(); field?.pulse(); });
+q.addEventListener('keydown', (e) => { if (e.key === 'Enter') q.blur(); });   // closes the phone keyboard
+$('clear').addEventListener('click', () => { haptic(); clearSearch(); q.focus(); field?.pulse(); });
+$('reset').addEventListener('click', () => { haptic(); q.value = ''; select(categories[0]); render(); });
+addEventListener('hashchange', () => { if (fromHash() !== current) select(fromHash()); });
 addEventListener('keydown', (e) => {
   if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-  if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; q.blur(); render(); }
+  if (e.key === 'Escape' && document.activeElement === q) { q.blur(); clearSearch(); }
 });
+
+// a soft light follows the finger or cursor across a row
+function track(e) {
+  const a = e.target.closest?.('#list a');
+  if (a) a.style.setProperty('--mx', `${e.clientX - a.getBoundingClientRect().left}px`);
+}
+list.addEventListener('pointermove', track);
+list.addEventListener('pointerdown', track);
+document.addEventListener('touchstart', () => {}, { passive: true });   // lets iOS show :active styles
 
 render();
 

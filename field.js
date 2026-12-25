@@ -147,6 +147,9 @@ export function createField(stage, canvas, matrixEl, categories, initialId) {
     el: stage.querySelector(`[data-glyph="${c.id}"]`),
     lattice: small[c.shape],
     energy: 0,
+    pop: 0,       // 1 right after selection, decays to 0
+    down: 0,      // 1 while the button is held
+    squash: 0,
   }));
   const rail = cloud(glyphs.reduce((n, g) => n + g.lattice.points.length, 0), material);
   scene.add(rail.mesh);
@@ -248,7 +251,10 @@ export function createField(stage, canvas, matrixEl, categories, initialId) {
     for (const g of glyphs) {
       const want = g.cat === active ? 1 : g.cat.id === hovered ? 0.75 : 0;
       g.energy += (want - g.energy) * follow;
-      const spread = g.at.r * 0.74, size = g.cat.shape === 'disc' ? 6.4 : 7.4;
+      g.pop *= Math.exp(-dt * 7);
+      g.squash += (g.down - g.squash) * (calm ? 1 : 1 - Math.exp(-dt * 24));
+      const bounce = calm ? 0 : g.pop * 0.24 - g.squash * 0.14;
+      const spread = g.at.r * 0.74 * (1 + bounce), size = (g.cat.shape === 'disc' ? 6.4 : 7.4) * (1 + bounce);
       for (const pt of g.lattice.points) {
         const wave = patterns[g.cat.pattern](pt, t);
         rail.pos[n * 3] = g.at.x + pt.x * spread;
@@ -290,12 +296,15 @@ export function createField(stage, canvas, matrixEl, categories, initialId) {
       active = byId[id];
       // the rearrangement ripples out from the side of the chosen category
       const g = glyphs.find((x) => x.cat === active);
+      g.pop = 1;
       const origin = { x: (g.at.x - box.x) / box.r, y: (g.at.y - box.y) / box.r };
       const len = Math.max(Math.hypot(origin.x, origin.y), 1);
       morphTo(active, { x: origin.x / len, y: origin.y / len }, performance.now() / 1000);
       if (still.matches) requestAnimationFrame(frame);
     },
     hover(id) { hovered = id; if (still.matches) requestAnimationFrame(frame); },
-    pulse() { pulseAt = performance.now() / 1000; },
+    press(id, isDown) { const g = glyphs.find((x) => x.cat.id === id); if (g) g.down = isDown ? 1 : 0; },
+    // let a ripple finish before starting another, so fast typing doesn't stutter
+    pulse() { const now = performance.now() / 1000; if (now - pulseAt > 0.4) pulseAt = now; },
   };
 }
