@@ -1,4 +1,5 @@
 import { categories, resources } from './data.js';
+import { initFeatures } from './features.js';
 
 const $ = (id) => document.getElementById(id);
 const q = $('q'), list = $('list'), empty = $('empty'), rail = $('rail');
@@ -209,6 +210,7 @@ $('clear').addEventListener('click', () => { haptic(); clearSearch(); q.focus();
 $('reset').addEventListener('click', () => { haptic(); q.value = ''; select(categories[0]); render(); });
 addEventListener('hashchange', () => { if (fromHash() !== current) select(fromHash()); });
 addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;          // a dialog has its own keys
   if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
   if (e.key === 'Escape' && document.activeElement === q) { q.blur(); clearSearch(); }
 });
@@ -223,6 +225,13 @@ list.addEventListener('pointerdown', track);
 document.addEventListener('touchstart', () => {}, { passive: true });   // lets iOS show :active styles
 
 render();
+
+initFeatures({
+  resources, categories, haptic,
+  pool: matches,
+  selectCategory: select,
+  pulse: () => field?.pulse(),
+});
 
 // The list works on its own; the 3D layer is an enhancement that may fail to load.
 import('./field.js')

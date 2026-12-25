@@ -9,4 +9,5 @@ Run it from this folder, then open http://localhost:8000:
 - `data.js`: categories and resources (placeholder selection, links not yet checked)
 - `field.js`: the Three.js dot matrix, patterns and transitions
 - `main.js`: list, search, category selection, microinteractions
+- `features.js`, `features.css`: command palette (Ctrl/⌘ K), Surprise me, and the Help me choose guide
 - `lab/`: feature ideas and interaction samples in seven styles, for comparing before adding any to the site

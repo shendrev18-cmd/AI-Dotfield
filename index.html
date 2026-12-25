@@ -9,16 +9,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="features.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="#all">Dotfield</a>
+  <div class="tools">
   <div class="search">
     <label class="sr" for="q">Search resources</label>
     <input id="q" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false" enterkeyhint="search">
     <kbd aria-hidden="true">/</kbd>
     <button type="button" id="clear" aria-label="Clear search" tabindex="-1">×</button>
+  </div>
+  <button type="button" id="jump" aria-label="Jump to a resource" aria-keyshortcuts="Control+K Meta+K"><i aria-hidden="true"></i><kbd aria-hidden="true">Ctrl K</kbd></button>
   </div>
 </header>
 
@@ -29,6 +33,10 @@
       <div class="intro">
         <h1>Find your next step in AI</h1>
         <p>A short list of places to learn, read and build. Pick a category and the matrix rearranges around it.</p>
+        <div class="discover">
+          <button type="button" class="pillbtn" id="guide">Help me choose</button>
+          <button type="button" class="pillbtn" id="surprise">Surprise me</button>
+        </div>
       </div>
       <figure class="matrix-wrap">
         <div class="matrix" id="matrix"></div>
