@@ -1,3 +1,5 @@
+import { IDEAS } from './ideas.js';
+
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -7,6 +9,9 @@ addEventListener('pointerdown', (e) => { touching = e.pointerType !== 'mouse'; }
 addEventListener('keydown', () => { touching = false; }, true);
 
 const STYLES = {
+  dm: { name: 'Dot matrix', buzz: 7, note: 'Dotfield’s own language: every state is drawn in dots. Haptic: one light tick.' },
+  pop: { name: 'Playful', buzz: [8, 30, 12], note: 'Bright, round and bouncy, with squash and overshoot. Haptic: two soft ticks.' },
+  br: { name: 'Brutalist', buzz: 16, note: 'Thick borders, hard shadows and instant snaps. Haptic: one heavy tick.' },
   hw: { name: 'Hardware', buzz: 12, note: 'Short, firm travel with hard stops. Haptic: one solid tick.' },
   gl: { name: 'Liquid glass', buzz: 6, note: 'Slow, elastic movement that stretches and settles. Haptic: one faint tick.' },
   ed: { name: 'Editorial', buzz: 8, note: 'Type does the work: wipes, rules and masked reveals. Haptic: one short tick.' },
@@ -31,6 +36,18 @@ function follow(node) {
   node.addEventListener('pointermove', move);
   node.addEventListener('pointerdown', move);
   node.addEventListener('pointerleave', () => { node.style.removeProperty('--x'); node.style.removeProperty('--y'); });
+}
+
+function confetti(node) {
+  if (still.matches) return;
+  const colours = ['#ff5d8f', '#ffd23f', '#3ddc97', '#4d7cff', '#ff8a3d'];
+  for (let i = 0; i < 16; i++) {
+    const bit = el('<b class="bit" aria-hidden="true"></b>'), a = (i / 16) * Math.PI * 2, r = 50 + (i % 3) * 18;
+    bit.style.background = colours[i % 5];
+    node.append(bit);
+    bit.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) rotate(${i * 50}deg) scale(.4)`, opacity: 0 }],
+      { duration: 620, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => bit.remove();
+  }
 }
 
 const SAMPLES = [
@@ -88,10 +105,11 @@ const SAMPLES = [
 
   { key: 'save', title: 'Save', hint: 'Press to save, press again to undo.', build(s) {
     const n = el(`<button type="button" class="save" aria-pressed="false"><span class="icon" aria-hidden="true">${
-      s === 'px' ? Array.from({ length: 30 }, (_, i) => `<i style="--r:${Math.floor(i / 6)}" class="${'011011' + '111111' + '111111' + '011110' + '001100'}"></i>`).join('') : '<i></i>'
+      (s === 'px' || s === 'dm') ? Array.from({ length: 30 }, (_, i) => `<i style="--r:${Math.floor(i / 6)}" class="${'011011' + '111111' + '111111' + '011110' + '001100'}"></i>`).join('') : '<i></i>'
     }</span><span class="words"><span>Save</span><span>Saved</span></span></button>`);
-    if (s === 'px') $$('.icon i', n).forEach((dot, i) => { dot.className = dot.className[i] === '1' ? 'on' : ''; });
-    n.addEventListener('click', () => { buzz(s); n.setAttribute('aria-pressed', n.getAttribute('aria-pressed') !== 'true'); retrigger(n, 'go'); });
+    if (s === 'px' || s === 'dm') $$('.icon i', n).forEach((dot, i) => { dot.className = dot.className[i] === '1' ? 'on' : ''; });
+    n.addEventListener('click', () => { buzz(s); n.setAttribute('aria-pressed', n.getAttribute('aria-pressed') !== 'true'); retrigger(n, 'go');
+      if (s === 'pop' && n.getAttribute('aria-pressed') === 'true') confetti(n); });
     return n;
   } },
 
@@ -107,7 +125,7 @@ const SAMPLES = [
 
   { key: 'level', title: 'Difficulty control', hint: 'Drag left and right, or use arrow keys.', build(s) {
     const n = el(`<div class="level"><output>Medium</output><div class="ctl"><div class="face" aria-hidden="true">
-      ${s === 'px' ? '<i></i><i></i><i></i><i></i><i></i>' : '<span class="fill"></span><span class="grip"></span>'}</div>
+      ${(s === 'px' || s === 'dm') ? '<i></i><i></i><i></i><i></i><i></i>' : '<span class="fill"></span><span class="grip"></span>'}</div>
       <input type="range" min="0" max="4" step="1" value="2" aria-label="Difficulty"></div></div>`);
     const input = $('input', n);
     const set = () => {
@@ -208,7 +226,23 @@ function card(sample, i, s, label) {
   $('.stage', c).append(sample.build(s));
   return c;
 }
-const pickNames = () => Object.keys(STYLES).flatMap((s) => SAMPLES.map((m, i) => picks.has(`${s}-${m.key}`) ? `${STYLES[s].name} ${i + 1}: ${m.title}` : null).filter(Boolean));
+const pickNames = () => [
+  ...IDEAS.filter((d) => picks.has(`idea-${d.key}`)).map((d) => `Idea: ${d.title}`),
+  ...Object.keys(STYLES).flatMap((s) => SAMPLES.map((m, i) => picks.has(`${s}-${m.key}`) ? `${STYLES[s].name} ${i + 1}: ${m.title}` : null).filter(Boolean)),
+];
+
+function ideaCard(idea) {
+  const key = `idea-${idea.key}`;
+  const c = el(`<section class="card idea s-dm"><div class="head"><h2>${idea.title}</h2>
+    <label class="pick"><input type="checkbox"> <span>Pick</span></label></div><div class="stage"></div>
+    <p>${idea.why}</p><p class="meta">Try it: ${idea.hint} Build effort (my estimate): ${idea.effort}.</p></section>`);
+  const box = $('.pick input', c);
+  box.checked = picks.has(key);
+  box.setAttribute('aria-label', `Pick idea: ${idea.title}`);
+  box.addEventListener('change', () => { box.checked ? picks.add(key) : picks.delete(key); tally(); });
+  $('.stage', c).append(idea.build({ el, still, buzz: () => buzz('dm') }));
+  return c;
+}
 function tally() {
   const n = pickNames().length;
   $('#count').textContent = n ? `${n} picked` : 'No picks yet';
@@ -222,25 +256,28 @@ $('#copy').addEventListener('click', async () => {
   catch { $('#out').textContent = text; }
 });
 
-const views = [...Object.keys(STYLES), 'side'];
+const views = ['ideas', ...Object.keys(STYLES), 'side'];
 function show(v) {
-  if (!views.includes(v)) v = 'hw';
+  if (!views.includes(v)) v = 'ideas';
   $$('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
   const side = v === 'side';
   $('#compare').hidden = !side;
   const grid = $('#grid');
   grid.className = side ? 'four' : '';
-  if (side) {
+  if (v === 'ideas') {
+    grid.replaceChildren(...IDEAS.map(ideaCard));
+    $('#note').textContent = `${IDEAS.length} feature ideas for finding AI resources, in Dotfield’s own look. Data inside them is sample data.`;
+  } else if (side) {
     const i = +$('#which').value;
     grid.replaceChildren(...Object.keys(STYLES).map((s) => card(SAMPLES[i], i, s, `${STYLES[s].name} ${i + 1}`)));
-    $('#note').textContent = `${SAMPLES[i].title}, the same job in all four styles.`;
+    $('#note').textContent = `${SAMPLES[i].title}, the same job in all ${Object.keys(STYLES).length} styles.`;
   } else {
     grid.replaceChildren(...SAMPLES.map((m, i) => card(m, i, v, `${i + 1}. ${m.title}`)));
     $('#note').textContent = STYLES[v].note;
   }
 }
 for (const v of views) {
-  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? 'Side by side'}</button>`);
+  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? (v === 'ideas' ? 'Ideas' : 'Side by side')}</button>`);
   b.addEventListener('click', () => { history.replaceState(null, '', `#${v}`); show(v); });
   $('#tabs').append(b);
 }
