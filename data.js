@@ -26,7 +26,7 @@ export const resources = [
   r('tools', 'LlamaIndex', 'Tools for parsing documents and connecting them to language models.', 'Open source', 'https://github.com/run-llama/llama_index'),
   r('papers', 'arXiv, machine learning', 'New preprints in cs.LG, before peer review.', 'Preprints', 'https://arxiv.org/list/cs.LG/recent'),
   r('papers', 'Transformer Circuits', 'Research on what happens inside Transformer models.', 'Research thread', 'https://transformer-circuits.pub'),
-  r('papers', 'Distill', 'Interactive explanations of machine learning. An archive: no longer publishing.', 'Archive', 'https://distill.pub'),
+  r('papers', 'Distill', 'Interactive explanations of machine learning. On hiatus, with an archive of past articles.', 'Archive', 'https://distill.pub'),
   r('datasets', 'Common Crawl', 'An open archive of web crawl data.', 'Web corpus', 'https://commoncrawl.org'),
   r('datasets', 'Kaggle Datasets', 'Community datasets with notebooks that use them.', 'Dataset hub', 'https://www.kaggle.com/datasets'),
   r('datasets', 'OpenML', 'Datasets and benchmark results you can compare across.', 'Dataset hub', 'https://www.openml.org'),
