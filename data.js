@@ -19,7 +19,7 @@ export const resources = [
   r('courses', 'Practical Deep Learning for Coders', 'fast.ai teaches by training working models first.', 'Course', 'https://course.fast.ai'),
   r('models', 'Claude', "Anthropic's family of language models.", 'API and app', 'https://claude.com/product/overview'),
   r('models', 'Gemini API', "Google's developer access to its Gemini models.", 'API', 'https://ai.google.dev'),
-  r('models', 'OpenAI models', "Reference for the models on OpenAI's API.", 'API', 'https://platform.openai.com/docs/models'),
+  r('models', 'OpenAI models', "Reference for the models on OpenAI's API.", 'API', 'https://developers.openai.com/api/docs/models'),
   r('models', 'Ollama library', 'Download open models and run them on your own machine.', 'Local models', 'https://ollama.com/library'),
   r('tools', 'PyTorch', 'A widely used framework for building and training neural networks.', 'Open source', 'https://pytorch.org'),
   r('tools', 'vLLM', 'A server for running language models with high throughput.', 'Open source', 'https://github.com/vllm-project/vllm'),
