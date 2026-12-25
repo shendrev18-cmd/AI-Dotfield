@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotfield motion lab</title>
+<meta name="claude:search" content="Dotfield motion lab is a comparison board of 40 interactive UI samples in four styles: hardware, liquid glass, editorial and pixel. Try the same ten interactions in each style, tick favourites and copy the list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&family=Manrope:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=VT323&display=swap">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header>
+  <h1>Dotfield motion lab</h1>
+  <p>The same ten interactions in four styles. Try them, tick the ones you like, then copy your picks and send them to me.</p>
+</header>
+<nav id="tabs" aria-label="Style"></nav>
+<div class="compare" id="compare" hidden><label for="which">Interaction</label> <select id="which"></select></div>
+<p class="note" id="note"></p>
+<main id="grid"></main>
+<footer id="picks">
+  <span id="count">No picks yet</span>
+  <button type="button" id="copy" disabled>Copy my picks</button>
+  <output id="out"></output>
+</footer>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
