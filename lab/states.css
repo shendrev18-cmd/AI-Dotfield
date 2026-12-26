@@ -1,0 +1,57 @@
+/* status indicators */
+.st-card .stage { height: 150px; background: #0a0a0a; }
+.st { display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px 10px 12px; border: 1px solid #242424; border-radius: 99px; background: #0e0e0e; color: #eee; font: 500 16px/1 Geist, system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 30px #0008; transition: scale .25s cubic-bezier(.3,1.6,.5,1), border-color .2s; }
+.st:hover { border-color: #3a3a3a; }
+.st:active { scale: .96; }
+.st:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ico { position: relative; display: grid; place-items: center; min-width: 40px; min-height: 40px; flex: none; }
+.word { white-space: nowrap; }
+.st i { display: block; }
+
+.g-wave { display: grid; grid-template-columns: repeat(4, 5px); gap: 4px; }
+.g-wave i { width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: wave 1.6s ease-in-out infinite; animation-delay: calc(var(--d) * -.2s); }
+@keyframes wave { 0%, 100% { opacity: .12; scale: .7; } 50% { opacity: 1; scale: 1.2; } }
+
+.g-scan { display: grid; grid-template-columns: repeat(5, 4px); gap: 4px; }
+.g-scan i { width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .18; animation: scanlit 2s linear infinite; animation-delay: calc(var(--c) * -.4s); }
+@keyframes scanlit { 0%, 40%, 100% { opacity: .18; } 10%, 25% { opacity: 1; } }
+
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+.bars i { width: 5px; height: 100%; border-radius: 3px; background: #fff; transform-origin: bottom; animation: bar 1s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.22s); }
+@keyframes bar { from { scale: 1 .2; } to { scale: 1 1; } }
+
+.orbit { position: relative; width: 30px; height: 30px; animation: spin 1.6s linear infinite; }
+.orbit i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; transform: rotate(calc(var(--a) * 120deg)) translateX(12px); }
+.orbit i:nth-child(2) { opacity: .5; } .orbit i:nth-child(3) { opacity: .25; }
+@keyframes spin { to { rotate: 360deg; } }
+
+.g-check { display: grid; grid-template-columns: repeat(4, 6px); gap: 3px; }
+.g-check i { width: 6px; height: 6px; border-radius: 1px; background: #fff; animation: check 1.2s steps(1, end) infinite; animation-delay: calc(var(--p) * -.6s); }
+@keyframes check { 0% { opacity: 1; } 50% { opacity: .12; } }
+
+.g-glow { display: grid; grid-template-columns: repeat(3, 6px); gap: 4px; }
+.g-glow i { width: 6px; height: 6px; border-radius: 50%; background: #ffb14a; opacity: .2; animation: glow 1.8s ease-in-out infinite; animation-delay: calc(var(--d) * -.3s); }
+@keyframes glow { 0%, 100% { opacity: .2; box-shadow: 0 0 0 #0000; } 50% { opacity: 1; box-shadow: 0 0 8px #ffb14a; } }
+.st-glow .word { color: transparent; background: linear-gradient(90deg, #fff3e0 0%, #fff 35%, #8c7f72 65%, #fff3e0 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 2.6s linear infinite; filter: drop-shadow(0 0 6px #ffb14a66); }
+@keyframes shimmer { to { background-position: -250% 0; } }
+
+.ticks { position: relative; width: 34px; height: 34px; animation: spin 2.4s linear infinite; }
+.ticks i { position: absolute; left: 50%; top: 50%; width: 2px; height: 7px; margin: -3.5px 0 0 -1px; border-radius: 2px; background: #fff; opacity: var(--o); transform: rotate(calc(var(--a) * 1deg)) translateY(-13px); }
+
+.g-plus { display: grid; grid-template-columns: repeat(5, 5px); gap: 3px; }
+.g-plus i { width: 5px; height: 5px; background: #2a2a2a; }
+.g-plus i.on { animation: pix 1.2s steps(1, end) infinite; animation-delay: calc(var(--d) * -.15s); }
+@keyframes pix { 0% { background: #ff9a3c; } 50% { background: #3a2a1e; } }
+
+.lines { display: grid; gap: 5px; width: 40px; }
+.lines i { position: relative; height: 2px; background: #333; overflow: hidden; }
+.lines i::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 12px; background: #fff; animation: line 1.4s linear infinite; animation-delay: calc(var(--i) * -.22s); }
+@keyframes line { from { translate: -12px 0; } to { translate: 44px 0; } }
+
+.rings { position: relative; width: 40px; height: 40px; }
+.rings i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: ring 1.6s ease-in-out infinite; animation-delay: calc(var(--k) * -.5s); }
+@keyframes ring { 0%, 100% { opacity: .15; scale: .7; } 50% { opacity: 1; scale: 1.25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st *, .st *::after, .st .word { animation: none !important; }
+}

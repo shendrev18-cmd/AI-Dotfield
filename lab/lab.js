@@ -1,6 +1,7 @@
 import { IDEAS as BASE_IDEAS } from './ideas.js';
 import { MORE } from './more-ideas.js';
 const IDEAS = [...BASE_IDEAS, ...MORE];
+import { STATES, pill } from './states.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, el = document) => el.querySelector(s);
@@ -228,8 +229,19 @@ function card(sample, i, s, label) {
   $('.stage', c).append(sample.build(s));
   return c;
 }
+function stateCard(s, i) {
+  const key = `state-${s.key}`;
+  const c = el(`<section class="card st-card"><div class="head"><h2>${i + 1}. ${s.title}</h2><label class="pick"><input type="checkbox"> <span>Pick</span></label></div><div class="stage"></div><p>${s.hint}</p></section>`);
+  const box = $('.pick input', c);
+  box.checked = picks.has(key);
+  box.setAttribute('aria-label', `Pick state: ${s.title}`);
+  box.addEventListener('change', () => { box.checked ? picks.add(key) : picks.delete(key); tally(); });
+  $('.stage', c).append(pill(s, () => buzz('dm')));
+  return c;
+}
 const pickNames = () => [
   ...IDEAS.filter((d) => picks.has(`idea-${d.key}`)).map((d) => `Idea: ${d.title}`),
+  ...STATES.filter((s) => picks.has(`state-${s.key}`)).map((s) => `State: ${s.title}`),
   ...Object.keys(STYLES).flatMap((s) => SAMPLES.map((m, i) => picks.has(`${s}-${m.key}`) ? `${STYLES[s].name} ${i + 1}: ${m.title}` : null).filter(Boolean)),
 ];
 
@@ -258,7 +270,7 @@ $('#copy').addEventListener('click', async () => {
   catch { $('#out').textContent = text; }
 });
 
-const views = ['ideas', ...Object.keys(STYLES), 'side'];
+const views = ['ideas', ...Object.keys(STYLES), 'states', 'side'];
 function show(v) {
   if (!views.includes(v)) v = 'ideas';
   $$('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -266,7 +278,10 @@ function show(v) {
   $('#compare').hidden = !side;
   const grid = $('#grid');
   grid.className = side ? 'four' : '';
-  if (v === 'ideas') {
+  if (v === 'states') {
+    grid.replaceChildren(...STATES.map(stateCard));
+    $('#note').textContent = 'Ten status indicators in the style of the references. Press one to change its word.';
+  } else if (v === 'ideas') {
     grid.replaceChildren(...IDEAS.map(ideaCard));
     $('#note').textContent = `${IDEAS.length} feature ideas for finding AI resources, in Dotfield’s own look. Data inside them is sample data.`;
   } else if (side) {
@@ -279,7 +294,7 @@ function show(v) {
   }
 }
 for (const v of views) {
-  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? (v === 'ideas' ? 'Ideas' : 'Side by side')}</button>`);
+  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? ({ ideas: 'Ideas', states: 'States' }[v] ?? 'Side by side')}</button>`);
   b.addEventListener('click', () => { history.replaceState(null, '', `#${v}`); show(v); });
   $('#tabs').append(b);
 }
