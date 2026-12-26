@@ -1,0 +1,17 @@
+/* 20 dot patterns in six variants */
+#grid.wide { display: block; }
+.pat-wrap { display: grid; gap: 0; }
+.pat { padding: 20px 0 24px; border-top: 1px solid #222; }
+.pat h2 { margin: 0 0 14px; font-size: 15px; font-weight: 500; }
+.pat .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 14px; }
+.pt {
+  display: grid; justify-items: center; gap: 8px; padding: 12px 10px 10px; margin: 0;
+  background: #0b0b0b; border: 1px solid #1f1f1f; border-radius: 14px; color: #888; font: 11px/1.2 Geist, sans-serif; cursor: pointer;
+  transition: border-color .2s, scale .3s cubic-bezier(.3,1.6,.5,1);
+}
+.pt canvas { display: block; }
+.pt:hover { border-color: #333; }
+.pt:active { scale: .97; }
+.pt[aria-pressed="true"] { border-color: #7aa2ff; color: #cfe0ff; }
+.pt:focus-visible { outline: 2px solid #7aa2ff; outline-offset: 3px; }
+@media (max-width: 560px) { .pat .row { grid-template-columns: repeat(3, 1fr); } }

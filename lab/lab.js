@@ -2,6 +2,7 @@ import { IDEAS as BASE_IDEAS } from './ideas.js';
 import { MORE } from './more-ideas.js';
 const IDEAS = [...BASE_IDEAS, ...MORE];
 import { STATES, pill } from './states.js';
+import { buildPatterns } from './patterns.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, el = document) => el.querySelector(s);
@@ -270,7 +271,7 @@ $('#copy').addEventListener('click', async () => {
   catch { $('#out').textContent = text; }
 });
 
-const views = ['ideas', ...Object.keys(STYLES), 'states', 'side'];
+const views = ['ideas', ...Object.keys(STYLES), 'states', 'patterns', 'side'];
 function show(v) {
   if (!views.includes(v)) v = 'ideas';
   $$('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -278,7 +279,11 @@ function show(v) {
   $('#compare').hidden = !side;
   const grid = $('#grid');
   grid.className = side ? 'four' : '';
-  if (v === 'states') {
+  if (v === 'patterns') {
+    grid.className = 'wide';
+    grid.replaceChildren(buildPatterns());
+    $('#note').textContent = '20 dot patterns, six variants each. Press a tile to pause it; hover to speed it up.';
+  } else if (v === 'states') {
     grid.replaceChildren(...STATES.map(stateCard));
     $('#note').textContent = 'Ten status indicators in the style of the references. Press one to change its word.';
   } else if (v === 'ideas') {
@@ -294,7 +299,7 @@ function show(v) {
   }
 }
 for (const v of views) {
-  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? ({ ideas: 'Ideas', states: 'States' }[v] ?? 'Side by side')}</button>`);
+  const b = el(`<button type="button" data-v="${v}">${STYLES[v]?.name ?? ({ ideas: 'Ideas', states: 'States', patterns: 'Patterns' }[v] ?? 'Side by side')}</button>`);
   b.addEventListener('click', () => { history.replaceState(null, '', `#${v}`); show(v); });
   $('#tabs').append(b);
 }
